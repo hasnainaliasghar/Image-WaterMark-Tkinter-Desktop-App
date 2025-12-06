@@ -1,11 +1,39 @@
-from tkinter import Tk,filedialog,Label,Button,messagebox,Entry
-from PIL import Image, ImageDraw, ImageFont
+from tkinter import Tk,filedialog,Label,Button,messagebox,Entry,Image
+from PIL import Image, ImageDraw, ImageFont, ImageTk
+
+def on_entry_click(event):
+    if entry.get() == 'Enter Watermark':
+        entry.delete(0, "end")  # Remove placeholder
+        entry.config(fg='black')  # Change text color
+
+def on_focusout(event):
+    if entry.get() == '':
+        entry.insert(0, 'Enter Watermark')  # Restore placeholder
+        entry.config(fg='grey')  # Change color back to grey
+
 
 def uploadimage():
-    global img_path
-    img_path = filedialog.askopenfilename(filetypes=[('Image Files', '*.png;''*.jpg;''*.jpeg')])
+    global img_path, img_tk
+    img_path = filedialog.askopenfilename(filetypes=[('Image Files', '*.png;*.jpg;*.jpeg')])
+
     if img_path:
-        label.config(text=f"Selected : {img_path}")
+        # Open the image with PIL
+        img_pil = Image.open(img_path)
+
+        # Optional: resize image to fit label (max 300x300)
+        max_width, max_height = 500, 300
+        img_width, img_height = img_pil.size
+        ratio = min(max_width / img_width, max_height / img_height)
+        new_size = (int(img_width * ratio), int(img_height * ratio))
+        img_pil = img_pil.resize(new_size, Image.Resampling.LANCZOS)
+
+        root.geometry("400x700")
+
+        # Convert to ImageTk for Tkinter
+        img_tk = ImageTk.PhotoImage(img_pil)
+
+        # Update the label with the image
+        img.config(image=img_tk, text="")  # Remove text
 
 def addWatermark():
     watermark_text = entry.get()
@@ -51,21 +79,44 @@ def addWatermark():
 
 #GUI
 root = Tk()
-root.title("Watermark Add")
-root.geometry("400x400")
+root.title("Watermark App")
+root.geometry("450x450")
+root.configure(bg="#f0f0f5")  # soft background color
 
-label = Label(root, text="Watermark Add")
-label.pack(pady=10)
+# Custom fonts
+title_font = ("Helvetica", 16, "bold")
+label_font = ("Helvetica", 12)
+button_font = ("Helvetica", 11, "bold")
+entry_font = ("Helvetica", 11)
 
-uploadbutton = Button(root, text="Upload Image", command=uploadimage)
-uploadbutton.pack(pady=5)
+# Title label
+label = Label(root, text="Add Watermark to Image File", font=title_font, bg="#f0f0f5", fg="#333333")
+label.grid(row=0, column=0, pady=(20, 10), padx=10)
 
-entry = Entry(root,width=30)
-entry.pack(pady=5)
+# Image placeholder label
+img = Label(root, text="No Image Selected", font=label_font, bg="#ffffff", fg="#666666", relief="ridge", bd=2)
+img.grid(row=1, column=0, pady=10, padx=10)
+
+# Upload Button
+uploadbutton = Button(root, text="Upload Image", command=uploadimage, font=button_font, bg="#4CAF50", fg="white", width=20)
+uploadbutton.grid(row=2, column=0, pady=10)
+
+# Entry for watermark text
+entry = Entry(root, width=30, font=entry_font, bd=2, relief="groove")
+entry.grid(row=3, column=0, pady=10)
 entry.insert(0, "Enter Watermark")
+# Bind focus in/out events
+entry.bind('<FocusIn>', on_entry_click)
+entry.bind('<FocusOut>', on_focusout)
 
-watermark_btn = Button(root, text="Add Watermark", command=addWatermark)
-watermark_btn.pack(pady=10)
+# Add Watermark Button
+watermark_btn = Button(root, text="Add Watermark", command=addWatermark, font=button_font, bg="#2196F3", fg="white", width=20)
+watermark_btn.grid(row=4, column=0, pady=15)
+
+# Optional: make widgets expand nicely
+for i in range(5):
+    root.grid_rowconfigure(i, weight=1)
+root.grid_columnconfigure(0, weight=1)
 
 root.mainloop()
 
