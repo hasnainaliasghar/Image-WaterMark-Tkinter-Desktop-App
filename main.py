@@ -45,7 +45,7 @@ def addWatermark():
     text_layer = Image.new("RGBA", image.size, (255, 255, 255, 0))
 
     # Set font size relative to image width
-    font_size = 80  # 5% of image width
+    font_size = int(min(image.size)/10) # 5% of image width
     font = ImageFont.truetype("arial.ttf", font_size)
     draw = ImageDraw.Draw(text_layer)
 
