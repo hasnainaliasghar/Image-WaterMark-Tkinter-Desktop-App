@@ -1,4 +1,5 @@
-from tkinter import Tk,filedialog,Label,Button,messagebox,Entry,Image
+from tkinter import Tk,filedialog,Label,Button,messagebox,Entry
+from tkinterdnd2 import DND_FILES, TkinterDnD
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 def on_entry_click(event):
@@ -12,9 +13,26 @@ def on_focusout(event):
         entry.config(fg='grey')  # Change color back to grey
 
 
+
+def load_image(path):
+    global img_path
+    img_path = path
+    if img_path:
+        uploadimage()
+
+#drag and drop file
+def drop_file(event):
+    path = event.data.strip("{}")
+    load_image(path)
+
+#opens Dialogue Box To upload image Manually
+def open_file_dialogue():
+    path = filedialog.askopenfilename(filetypes=[('Image Files', '*.png;*.jpg;*.jpeg')])
+    if path:
+        load_image(path)
+
 def uploadimage():
-    global img_path, img_tk
-    img_path = filedialog.askopenfilename(filetypes=[('Image Files', '*.png;*.jpg;*.jpeg')])
+    global img_tk
 
     if img_path:
         # Open the image with PIL
@@ -34,6 +52,9 @@ def uploadimage():
 
         # Update the label with the image
         img.config(image=img_tk, text="")  # Remove text
+
+        img.image = img_tk
+
 
 def addWatermark():
     watermark_text = entry.get()
@@ -74,11 +95,11 @@ def addWatermark():
     save_path = filedialog.asksaveasfilename(defaultextension=".png", filetypes=[('PNG files', '*.png'), ('JPEG files', '*.jpg;*.jpeg')])
     if save_path:
         watermarked.convert("RGB").save(save_path)
-        label.config(text=f"Saved : {save_path}")
+        label.config(text=f"Saved Successfully!")
 
 
 #GUI
-root = Tk()
+root = TkinterDnD.Tk()
 root.title("Watermark App")
 root.geometry("450x450")
 root.configure(bg="#f0f0f5")  # soft background color
@@ -93,12 +114,20 @@ entry_font = ("Helvetica", 11)
 label = Label(root, text="Add Watermark to Image File", font=title_font, bg="#f0f0f5", fg="#333333")
 label.grid(row=0, column=0, pady=(20, 10), padx=10)
 
-# Image placeholder label
-img = Label(root, text="No Image Selected", font=label_font, bg="#ffffff", fg="#666666", relief="ridge", bd=2)
+# Image placeholder + drag & drop label (combined)
+img = Label(root, text="Drag & Drop Image Here\nor Click Upload",
+            font=label_font, bg="#ffffff", fg="#666666",
+            relief="ridge", bd=2)
 img.grid(row=1, column=0, pady=10, padx=10)
 
+# Enable drag & drop on this single label
+img.drop_target_register(DND_FILES)
+img.dnd_bind("<<Drop>>", drop_file)
+
+
+
 # Upload Button
-uploadbutton = Button(root, text="Upload Image", command=uploadimage, font=button_font, bg="#4CAF50", fg="white", width=20)
+uploadbutton = Button(root, text="Upload Image", command=open_file_dialogue, font=button_font, bg="#4CAF50", fg="white", width=20)
 uploadbutton.grid(row=2, column=0, pady=10)
 
 # Entry for watermark text
